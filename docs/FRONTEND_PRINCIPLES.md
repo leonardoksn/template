@@ -14,27 +14,6 @@ Guia de princípios para desenvolvimento frontend em React/TypeScript. Harmoniza
 - **Nunca** use `useState` para gerenciar estado de formulário completo
 - `FormData` API é aceitável para casos muito simples (1-2 campos)
 - Hook Form + Zod para validação integrada
-- Lazy validation apenas quando necessário
-
-```typescript
-// ✅ Correto
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-
-export function LoginForm() {
-  const { register, handleSubmit, formState } = useForm({
-    resolver: zodResolver(loginSchema),
-  })
-  return <form onSubmit={handleSubmit(onSubmit)}>...</form>
-}
-
-// ❌ Errado
-export function LoginForm() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  // ... manejo manual de estado
-}
-```
 
 **Princípio:** Hook Form gerencia re-renders, validação, erro. Você só maneja lógica.
 
@@ -47,25 +26,6 @@ export function LoginForm() {
 - Use **TanStack Query (tRPC client)** para fetch de dados
 - useEffect é apenas para side effects não-data (event listeners, cleanup)
 - TanStack Query fornece: cache, refetch, loading/error states, background sync
-
-```typescript
-// ✅ Correto - TanStack Query
-import { trpc } from "@/utils/trpc"
-
-export function UserList() {
-  const { data: users, isLoading, error } = trpc.users.list.useQuery()
-  return isLoading ? <Spinner /> : <ul>...</ul>
-}
-
-// ❌ Errado - useEffect
-export function UserList() {
-  const [users, setUsers] = useState([])
-  useEffect(() => {
-    fetchUsers().then(setUsers) // manual cache, refetch logic
-  }, [])
-  return <ul>...</ul>
-}
-```
 
 **Exceções:** Event listeners, timers, cleanup são ok com useEffect.
 
@@ -92,15 +52,9 @@ components/LoginForm/
 └── index.ts               # Export
 ```
 
-**Regras:**
-- Componente (`LoginForm.tsx`): apenas JSX + props
-- Lógica complexa: `_hooks/`
-- Funções puras: `_utils/`
-- Dados estáticos: `_constants/`
-- Tipos locais: `_types/`
-- Se reutilizável em múltiplos componentes → move para `src/lib/` ou `src/hooks/`
+**Regra Crítica:** Interfaces, tipos, funções, constantes e utils **NUNCA** podem estar no mesmo módulo do componente. Use `_types/`, `_utils/`, `_constants/`, `_hooks/` **obrigatoriamente**.
 
-**Princípio:** Componente é UI. Lógica é reutilizável. Separa desde início.
+**Princípio:** Componente é UI. Lógica é reutilizável. Separação desde início.
 
 ---
 
@@ -112,24 +66,6 @@ components/LoginForm/
 - Uma responsabilidade por componente (SRP)
 - Props explícitas (não spread objects vazios)
 - Nenhuma lógica complexa dentro de JSX
-
-```typescript
-// ✅ Correto - Componentes pequenos
-export function LoginForm() {
-  const { form, onSubmit } = useLoginForm()
-  return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <EmailInput {...form.register("email")} />
-      <PasswordInput {...form.register("password")} />
-      <SubmitButton loading={form.formState.isSubmitting} />
-    </form>
-  )
-}
-
-export function EmailInput(props) {
-  return <input type="email" {...props} />
-}
-```
 
 **Princípio:** Componente pequeno = fácil debugar, reutilizar, testar.
 
@@ -155,17 +91,6 @@ export function EmailInput(props) {
 - Para estado reativo granular: **Jotai**
 - **Nunca** use Context para estado que muda frequente
 
-```typescript
-// ✅ Zustand - Autenticação
-import { create } from "zustand"
-
-export const useAuthStore = create((set) => ({
-  user: null,
-  login: (email, password) => set({ user: loggedInUser }),
-  logout: () => set({ user: null }),
-}))
-```
-
 **Princípio:** Zustand/Jotai = estado global simples. Redux = overkill para MVP.
 
 ---
@@ -181,41 +106,6 @@ export const useAuthStore = create((set) => ({
 4. Se válido → carrega user, redireciona para dashboard
 5. Se inválido → redireciona para login
 
-```typescript
-// ✅ useAuthStore com persistência
-import { create } from "zustand"
-
-export const useAuthStore = create((set) => ({
-  user: null,
-  setUser: (user) => set({ user }),
-  login: async (email, password) => {
-    const res = await api.login(email, password)
-    // Servidor seta httpOnly cookie automaticamente
-    set({ user: res.user })
-  },
-  hydrate: async () => {
-    // Ao iniciar app, valida sessão com server
-    const res = await api.getMe()
-    if (res.user) set({ user: res.user })
-    return res.user
-  },
-}))
-
-// App.tsx
-function App() {
-  const [isHydrating, setIsHydrating] = useState(true)
-  const { user, hydrate } = useAuthStore()
-
-  useEffect(() => {
-    hydrate().finally(() => setIsHydrating(false))
-  }, [])
-
-  if (isHydrating) return <Spinner />
-  if (!user) return <LoginPage />
-  return <DashboardPage />
-}
-```
-
 **Princípio:** Cookie httpOnly é seguro. Validação no server é source of truth.
 
 ---
@@ -229,161 +119,157 @@ function App() {
 - Teste em 320px, 768px, 1280px+ (mobile, tablet, desktop)
 - Nenhum scroll horizontal (exceto tabelas em mobile)
 
-```typescript
-// ✅ Tailwind - Mobile first
-export function Card({ title, children }) {
-  return (
-    <div className="w-full p-4 md:p-6 lg:w-1/2 lg:p-8">
-      <h2 className="text-lg md:text-xl lg:text-2xl">{title}</h2>
-      {children}
-    </div>
-  )
-}
+**Princípio:** Responsive não é "desktop que diminui". É "mobile que expande".
+
+---
+
+### 9. Pasta de Components Obrigatória (Obrigatório)
+
+**Objetivo:** Estrutura clara, reutilização facilitada.
+
+**Estrutura:**
+```
+src/
+├── components/                 # Componentes reutilizáveis
+│   ├── Button/
+│   ├── Card/
+│   ├── LoginForm/
+│   │   ├── LoginForm.tsx
+│   │   ├── _hooks/
+│   │   ├── _utils/
+│   │   ├── _constants/
+│   │   ├── _types/
+│   │   └── index.ts
+│   └── Header/
+├── pages/                      # Páginas (rotas)
+├── hooks/                      # Hooks reutilizáveis
+├── lib/                        # Funções reutilizáveis
+├── stores/                     # Estado global (Zustand)
+└── types/                      # Types globais
 ```
 
-**Princípio:** Responsive não é "desktop que diminui". É "mobile que expande".
+**Regra:** Todos os componentes DEVEM estar em `src/components/`, nunca soltos em `src/`.
+
+**Princípio:** Organização clara = fácil encontrar e reutilizar código.
+
+---
+
+### 10. Fallback Page para 404 (Obrigatório)
+
+**Objetivo:** UX quando usuário acessa página não mapeada.
+
+**Opções:**
+1. Redirecionar para home: `<Navigate to="/" replace />`
+2. Mostrar página 404: dedicada com mensagem amigável
+
+```typescript
+// routes.tsx
+import { NotFoundPage } from "@/pages/NotFoundPage"
+
+const routes = [
+  { path: "/", element: <HomePage /> },
+  { path: "/login", element: <LoginPage /> },
+  { path: "*", element: <NotFoundPage /> },  // Catch-all
+]
+```
+
+**NotFoundPage deve:**
+- Mensagem clara: "Página não encontrada"
+- Link para home
+- Opcional: sugestões de páginas populares
+
+**Princípio:** Qualquer URL deve retornar algo, nunca erro em branco.
 
 ---
 
 ## Princípios Adicionais Recomendados
 
-### 9. Performance & Code Splitting (Importante)
+### 11. Error Handling & Validation (Importante)
 
-**Objetivo:** App rápido, bundle pequeno.
+**Objetivo:** Erros claros, prevenção de bugs.
 
-**Técnicas:**
-- `React.lazy()` + `Suspense` para lazy loading de rotas
-- Dynamic imports para chunks grandes
-- `useMemo()` / `useCallback()` apenas se mede performance
-- Vite tree-shaking remove dead code
+**Error Boundaries - Escopo:**
+- **Nível de página** (obrigatório): `pages/DashboardPage.tsx`
+- **Por seção crítica** (recomendado): modal, form, list
+- **NÃO** em cada componente pequeno (overhead desnecessário)
 
 ```typescript
-// ✅ Lazy loading de rotas
-const Dashboard = React.lazy(() => import("./pages/Dashboard"))
-const Settings = React.lazy(() => import("./pages/Settings"))
-
-export function App() {
+// pages/DashboardPage.tsx
+export function DashboardPage() {
   return (
-    <Suspense fallback={<Spinner />}>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/settings" element={<Settings />} />
-      </Routes>
-    </Suspense>
+    <ErrorBoundary>
+      <div>
+        <Header />
+        <ErrorBoundary>
+          <UserList />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <Analytics />
+        </ErrorBoundary>
+      </div>
+    </ErrorBoundary>
   )
 }
 ```
-
-**Métrica:** Bundle < 200KB (gzip). Lighthouse Performance ≥ 80.
-
----
-
-### 10. Error Handling & Validation (Importante)
-
-**Objetivo:** Erros claros, prevenção de bugs.
 
 **Validação:**
 - Zod + React Hook Form integrados
 - Validação client (UX) + server (segurança)
 - Mensagens claras em português
 
-**Error Boundaries:**
-- Fallback UI em vez de blank page
-
-```typescript
-// ✅ Error Boundary
-class ErrorBoundary extends React.Component {
-  state = { hasError: false }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true }
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return <div>Algo deu errado. Recarregue a página.</div>
-    }
-    return this.props.children
-  }
-}
-```
+**Princípio:** Error Boundary é segurança de rede (evita crash da app), não debug de componente.
 
 ---
 
-### 11. Type Safety - TypeScript Strict (Importante)
+### 12. TypeScript Strict - Separação Total (Importante)
 
-**Objetivo:** Bugs em compile-time, não runtime.
+**Objetivo:** Bugs em compile-time, separação clara de responsabilidades.
 
-- `strict: true` obrigatório
+**Obrigatório:**
+- `strict: true`
 - Nenhum `any`
 - Tipos para props: `interface ComponentProps { ... }`
 - Tipos para estado: `useState<User | null>(null)`
 
-```typescript
-// ✅ Type-safe
-interface LoginFormProps {
-  onSubmit: (email: string, password: string) => Promise<void>
-}
-
-export function LoginForm({ onSubmit }: LoginFormProps) {
-  const { register, handleSubmit } = useForm<LoginFormData>()
-  return <form onSubmit={handleSubmit(onSubmit)} />
-}
-```
-
----
-
-### 12. Loading States & Skeleton Screens (Recomendado)
-
-**Objetivo:** UX melhor durante requisições.
-
-- Skeleton screen no lugar de spinner
-- Loading state em botão durante submit
-- Placeholder em dados que carregam
+**CRÍTICO - Tipos/Constantes/Funções NUNCA no componente:**
 
 ```typescript
-// ✅ Skeleton durante load
-function UserCard() {
-  const { data: user, isLoading } = trpc.users.getMe.useQuery()
+// ❌ ERRADO - Tudo misturado
+export function LoginForm() {
+  interface LoginData { email: string; password: string }
+  const ERROR_MESSAGES = { invalid: "Inválido" }
+  const validate = (email: string) => email.includes("@")
+  return <form>...</form>
+}
 
-  if (isLoading) {
-    return (
-      <div className="animate-pulse">
-        <div className="h-6 bg-gray-300 rounded w-3/4" />
-      </div>
-    )
-  }
+// ✅ CORRETO - Separação total
+// _types/LoginFormProps.ts
+export interface LoginData {
+  email: string
+  password: string
+}
 
-  return <div>{user.name}</div>
+// _constants/ERROR_MESSAGES.ts
+export const ERROR_MESSAGES = { invalid: "Inválido" }
+
+// _utils/validate.ts
+export const validate = (email: string) => email.includes("@")
+
+// LoginForm.tsx
+import { LoginData } from "./_types/LoginFormProps"
+import { ERROR_MESSAGES } from "./_constants/ERROR_MESSAGES"
+import { validate } from "./_utils/validate"
+
+export function LoginForm() {
+  return <form>...</form>
 }
 ```
 
----
-
-### 13. Temas & Dark Mode (Recomendado)
-
-**Objetivo:** Preferência do usuário, menos fadiga visual.
-
-- Detecta `prefers-color-scheme`
-- Armazena em Zustand
-- CSS variables ou Tailwind `dark:`
-
-```typescript
-// ✅ Zustand theme store
-export const useThemeStore = create((set) => ({
-  theme: localStorage.getItem("theme") || "light",
-  toggle: () =>
-    set((state) => {
-      const newTheme = state.theme === "light" ? "dark" : "light"
-      localStorage.setItem("theme", newTheme)
-      return { theme: newTheme }
-    }),
-}))
-```
+**Princípio:** Se está em `_tipos/`, `_utils/`, `_constants/` é testável, reutilizável, mantível. Componente é pura UI.
 
 ---
 
-### 14. Linting & Formatting (Obrigatório)
+### 13. Linting & Formatting (Obrigatório)
 
 **Objetivo:** Código consistente.
 
@@ -394,7 +280,7 @@ export const useThemeStore = create((set) => ({
 
 ---
 
-### 15. Testes Frontend (Importante)
+### 14. Testes Frontend (Importante)
 
 **Objetivo:** Confiança, refatoração segura.
 
@@ -403,39 +289,19 @@ export const useThemeStore = create((set) => ({
 - **Integration:** Componentes + interação → Vitest + Testing Library
 - **E2E:** Fluxos completos → Playwright
 
-```typescript
-// ✅ Unit - Hook
-import { renderHook } from "@testing-library/react"
-import { useLoginForm } from "./useLoginForm"
-
-test("email validation", () => {
-  const { result } = renderHook(() => useLoginForm())
-  expect(result.current.form.formState).toBeDefined()
-})
-
-// ✅ Integration - Componente
-import { render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { LoginForm } from "./LoginForm"
-
-test("submit with valid email", async () => {
-  const onSubmit = vi.fn()
-  render(<LoginForm onSubmit={onSubmit} />)
-  
-  await userEvent.type(screen.getByLabelText(/email/i), "test@example.com")
-  await userEvent.click(screen.getByRole("button"))
-  
-  expect(onSubmit).toHaveBeenCalled()
-})
-```
-
 **Coverage:** ≥ 80% para componentes críticos.
 
 ---
 
-### 16. API Integration com tRPC (Obrigatório)
+### 15. tRPC Integration (Obrigatório para SPA)
 
-**Objetivo:** Chamadas type-safe.
+**Objetivo:** Chamadas type-safe, end-to-end.
+
+**OBRIGATÓRIO se SPA:** Backend e frontend devem estar no **mesmo repositório** (monorepo). Facilita:
+- Refatoração simultânea frontend + backend
+- Types compartilhados automaticamente
+- Mesmo versionamento
+- Deploy sincronizado
 
 ```typescript
 // ✅ Chamada type-safe
@@ -444,20 +310,14 @@ import { trpc } from "@/utils/trpc"
 function UserList() {
   const { data: users } = trpc.users.list.useQuery()
   const createUser = trpc.users.create.useMutation()
-
-  return (
-    <button onClick={() => createUser.mutate({ name: "John", email: "john@example.com" })}>
-      Add User
-    </button>
-  )
 }
 ```
 
-**Princípio:** tRPC = TypeScript end-to-end. Refatore no backend, frontend avisa.
+**Princípio:** tRPC = TypeScript end-to-end. Refatore no backend, frontend avisa se quebrou. Same repo = menos surpresas.
 
 ---
 
-### 17. Monorepo Structure (Recomendado)
+### 16. Monorepo Structure (Recomendado)
 
 **Objetivo:** Código reutilizável, dependências claras.
 
@@ -474,9 +334,7 @@ apps/
 
 ---
 
-## Mais 10 Princípios Adicionais
-
-### 18. Composição de Componentes (Recomendado)
+### 17. Composição de Componentes (Recomendado)
 
 Evite prop drilling com composição:
 
@@ -489,9 +347,21 @@ Evite prop drilling com composição:
   </Card.Body>
   <Card.Footer />
 </Card>
+```
 
-// ❌ Prop drilling
-<Card title="Users" body={<UserList />} footer={<Footer />} />
+---
+
+### 18. Context para Props (Recomendado)
+
+Use Context apenas para props, não estado:
+
+```typescript
+// ✅ Context para props (tema, idioma, etc)
+const ThemeContext = React.createContext()
+
+function ThemeProvider({ children, theme }) {
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+}
 ```
 
 ---
@@ -512,103 +382,103 @@ export function SearchUsers() {
 
 ---
 
-### 20. Lazy Loading de Imagens (Performance)
+### 20. Loading States & Skeleton Screens (Recomendado)
 
-```typescript
-// ✅ Native lazy loading
-<img src="..." loading="lazy" alt="Product" />
+**Objetivo:** UX melhor durante requisições.
 
-// ✅ Ou com library
-import { LazyImage } from "@/components/LazyImage"
-```
+- Skeleton screen no lugar de spinner
+- Loading state em botão durante submit
+- Placeholder em dados que carregam
 
 ---
 
-### 21. Context para Props (Recomendado)
+### 21. Dark Mode (Recomendado)
 
-Use Context apenas para props, não estado:
+**Objetivo:** Preferência do usuário, menos fadiga visual.
 
-```typescript
-// ✅ Context para props
-const ThemeContext = React.createContext()
-
-function ThemeProvider({ children, theme }) {
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
-}
-
-function useTheme() {
-  return React.useContext(ThemeContext)
-}
-```
+- Detecta `prefers-color-scheme`
+- Armazena em Zustand
+- CSS variables ou Tailwind `dark:`
 
 ---
 
-### 22. Controlled vs Uncontrolled Inputs (TypeScript)
+### 22. Optimistic Updates com Cache Query (Importante)
+
+**Objetivo:** UX melhor + eficiência de queries.
+
+**Não é apenas atualizar UI, mas também cache da query:**
 
 ```typescript
-// ✅ Controlled (com React Hook Form)
-const { register } = useForm()
-<input {...register("email")} />
-
-// ✅ Uncontrolled (simples, sem validação)
-const inputRef = useRef()
-<input ref={inputRef} />
-```
-
----
-
-### 23. Environment Variables no Frontend (Segurança)
-
-```typescript
-// ✅ Apenas dados públicos
-const API_URL = import.meta.env.VITE_API_URL
-
-// ❌ Nunca secrets em frontend
-// API_KEY = "super-secret-key"  // ERRADO - visível no JS
-```
-
----
-
-### 24. Cancel Requests em Cleanup (Importante)
-
-```typescript
-// ✅ Cancelar requisições pendentes
-export function UserList() {
-  const { data: users } = trpc.users.list.useQuery()
-
-  // TanStack Query automaticamente cancela em unmount
-  // Não precisa fazer nada
-}
-```
-
----
-
-### 25. Optimistic Updates (UX)
-
-```typescript
-// ✅ Atualizar UI antes de servidor responder
-const createUser = trpc.users.create.useMutation({
+// ✅ Optimistic update com cache
+const updateUser = trpc.users.update.useMutation({
   onMutate: async (newUser) => {
-    // Atualiza UI imediatamente
-    queryClient.setQueryData(["users"], (old) => [...old, newUser])
+    // 1. Atualizar cache imediatamente (sem re-fetch)
+    queryClient.setQueryData(
+      ["users", { id: newUser.id }],
+      newUser  // Usa novo valor
+    )
+    
+    // 2. Atualizar lista também (se houver)
+    queryClient.setQueryData(
+      ["users", "list"],
+      (old) => old.map(u => u.id === newUser.id ? newUser : u)
+    )
+  },
+  onSuccess: (data) => {
+    // Servidor retornou valor final, cache já está correto
+    // Nenhuma invalidação necessária
   },
   onError: (err, newUser, context) => {
-    // Reverte se erro
-    queryClient.setQueryData(["users"], context.previousUsers)
+    // Reverte cache ao valor anterior se erro
+    queryClient.setQueryData(["users", { id: newUser.id }], context.previousUser)
   },
 })
 ```
 
+**Benefício:** Não precisa fazer nova query. Apenas o registro que você editou é atualizado no cache. Sem refetch de tudo.
+
+**Princípio:** Otimismo = UI rápida. Cache = sem re-fetch desnecessário.
+
 ---
 
-### 26. Suspense para Async (Futuro React)
+### 23. PWA (Progressive Web App) (Recomendado)
+
+**Objetivo:** App funciona offline, instalável como app nativo.
+
+**Por quê:** Maior parte das aplicações rodam em **mobile e coletores Zebra**. PWA é essencial.
+
+**Essencial:**
+- `manifest.json` com metadados (nome, ícone, cor)
+- Service Worker para cache offline
+- HTTPS obrigatório em produção
+- App icon em múltiplas resoluções
+
+```json
+// public/manifest.json
+{
+  "name": "My App",
+  "short_name": "App",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "sizes": "512x512" }
+  ]
+}
+```
 
 ```typescript
-// ✅ Suspense Boundaries
-<Suspense fallback={<Spinner />}>
-  <UserProfile />
-</Suspense>
+// main.tsx
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js")
+}
 ```
+
+**Benefício para coletores Zebra:** Funciona offline, rápido, instalável, atualiza sem app store.
+
+**Princípio:** Mobile-first não é opcional. É padrão em 2026.
 
 ---
 
@@ -617,18 +487,18 @@ const createUser = trpc.users.create.useMutation({
 - [ ] React Hook Form para formulários
 - [ ] TanStack Query para data fetching
 - [ ] Componentes < 300 linhas
-- [ ] Separação: `_hooks/`, `_utils/`, `_constants/`, `_types/`
+- [ ] Separação obrigatória: `_hooks/`, `_utils/`, `_constants/`, `_types/`
 - [ ] Zustand para estado global
 - [ ] Autenticação com cookie + persistência
 - [ ] Responsive (320px, 768px, 1280px+)
-- [ ] ARIA labels, semantic HTML
-- [ ] Error Boundary implementado
+- [ ] Error Boundary em páginas + seções críticas
 - [ ] TypeScript strict, sem `any`
-- [ ] Meta tags (title, description, og:*)
-- [ ] Loading states & skeleton screens
-- [ ] Dark mode (prefers-color-scheme)
+- [ ] Fallback page para 404
+- [ ] Components folder obrigatório
 - [ ] Tests: ≥ 80% componentes críticos
 - [ ] Linting (Biome) + Formatting
+- [ ] tRPC (same repo se SPA)
+- [ ] PWA manifest + Service Worker
 - [ ] Nginx leve para deploy
 
 ---
@@ -645,53 +515,12 @@ COPY packages ./packages
 RUN npm install -g pnpm && pnpm install --frozen-lockfile
 RUN cd apps/web && pnpm build
 
-FROM nginx:alpine  # ~45MB, ultra leve
+FROM nginx:alpine
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://localhost/health || exit 1
-```
-
-**nginx.conf:**
-```nginx
-events { worker_connections 1024; }
-
-http {
-  types { text/html html; application/javascript js; text/css css; image/png png; }
-  gzip on;
-  gzip_types application/javascript text/css;
-
-  server {
-    listen 80;
-    root /usr/share/nginx/html;
-    index index.html;
-
-    # SPA: redireciona 404 para index.html
-    error_page 404 /index.html;
-    location / {
-      try_files $uri $uri/ /index.html;
-    }
-
-    # Cache static assets
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
-      expires 1y;
-      add_header Cache-Control "public, immutable";
-    }
-
-    # Sem cache para HTML
-    location ~* \.html$ {
-      expires -1;
-      add_header Cache-Control "must-revalidate";
-    }
-
-    # Health check
-    location /health {
-      access_log off;
-      return 200 "OK";
-    }
-  }
-}
 ```
 
 **Tamanho:** ~50MB (Nginx + app) vs 500MB+ (Node)
@@ -706,10 +535,10 @@ http {
 - [Zustand](https://github.com/pmndrs/zustand)
 - [TypeScript](https://www.typescriptlang.org/docs/)
 - [Tailwind CSS](https://tailwindcss.com/)
-- [WCAG 2.1](https://www.w3.org/WAI/WCAG21/quickref/)
+- [PWA Docs](https://web.dev/progressive-web-apps/)
 - [Web Vitals](https://web.dev/vitals/)
 
 ---
 
 **Última atualização:** 2026-07-15  
-**Versão:** 1.0 MVP
+**Versão:** 2.0 Refinado
