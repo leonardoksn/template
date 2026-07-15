@@ -163,14 +163,11 @@ src/
 2. Mostrar página 404: dedicada com mensagem amigável
 
 ```typescript
-// routes.tsx
-import { NotFoundPage } from "@/pages/NotFoundPage"
-
-const routes = [
-  { path: "/", element: <HomePage /> },
-  { path: "/login", element: <LoginPage /> },
-  { path: "*", element: <NotFoundPage /> },  // Catch-all
-]
+src/routes/
+├── __root.tsx        # layout raiz + <Outlet />
+├── index.tsx         # rota "/"
+├── login.tsx         # rota "/login"
+└── $.tsx             # catch-all (404)
 ```
 
 **NotFoundPage deve:**
