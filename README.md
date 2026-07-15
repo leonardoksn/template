@@ -1,104 +1,89 @@
-# template
+# Template Base - Full Stack MVP
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Fastify, TRPC, and more.
+Template para desenvolvimento de **MVPs em 2-4 semanas** com qualidade profissional. Stack Node.js + React + TypeScript + Fastify + tRPC + OracleDB.
 
-## Features
+**Este repositório é um guia de princípios e padrões, não uma aplicação finalizada.**
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Router** - File-based routing with full type safety
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Fastify** - Fast, low-overhead web framework
-- **tRPC** - End-to-end type-safe APIs
-- **Node.js** - Runtime environment
-- **Biome** - Linting and formatting
-- **PWA** - Progressive Web App support
-- **Turborepo** - Optimized monorepo build system
+---
 
-## Getting Started
+## 🎯 Propósito
 
-First, install the dependencies:
+Estabelecer padrões de desenvolvimento que equilibrem:
+- ✅ **Qualidade:** Testes, tipos, erros estruturados, observabilidade
+- ✅ **Pragmatismo:** MVP em 2-4 semanas
+- ✅ **Manutenibilidade:** Código que cresce com o projeto
+
+## 📋 Princípios Arquiteturais
+
+- **[docs/PRINCIPLES.md](./docs/PRINCIPLES.md)** — 18 princípios backend
+- **[docs/FRONTEND_PRINCIPLES.md](./docs/FRONTEND_PRINCIPLES.md)** — 24 princípios frontend
+
+**Leia antes de começar.**
+
+---
+
+## 🚀 Quick Start
 
 ```bash
+# Setup
+git clone <url> my-project
+cd my-project
 pnpm install
+
+# Backend
+cd apps/server
+cp .env.example .env.local
+pnpm dev
+
+# Frontend
+cd apps/web
+pnpm dev
+
+# Tests
+pnpm test
+pnpm check-types
+pnpm lint
 ```
 
-Then, run the development server:
+---
 
-```bash
-pnpm run dev
-```
-
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
-
-## UI Customization
-
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
-
-Import shared components like this:
-
-```tsx
-import { Button } from "@template/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Deployment
-
-### Docker Compose
-
-- Target: web + server
-- Config: `docker-compose.yml` (app Dockerfiles live in `apps/*/Dockerfile`)
-- Build images: pnpm run docker:build
-- Start: pnpm run docker:up
-- Logs: pnpm run docker:logs
-- Stop: pnpm run docker:down
-
-Environment variables are read from each app's `.env` file (baked into web builds for public variables) and overridden in `docker-compose.yml` for container networking.
-
-For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
-
-## Git Hooks and Formatting
-
-- Run checks: `pnpm run check`
-
-## Project Structure
+## 🏗️ Estrutura
 
 ```
 template/
 ├── apps/
-│   ├── web/         # Frontend application (React + TanStack Router)
-│   └── server/      # Backend API (Fastify, TRPC)
+│   ├── server/      # Fastify + tRPC + OracleDB
+│   ├── web/         # React + Vite + Zustand
+│   └── fumadocs/    # Docs (exemplo)
 ├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
+│   ├── api/         # tRPC routers
+│   ├── config/      # Shared configs
+│   ├── env/         # Environment schema
+│   └── types/       # Global types
+└── docs/
+    ├── PRINCIPLES.md
+    ├── FRONTEND_PRINCIPLES.md
+    └── ADR.md
 ```
 
-## Available Scripts
+---
 
-- `pnpm run dev`: Start all applications in development mode
-- `pnpm run build`: Build all applications
-- `pnpm run dev:web`: Start only the web application
-- `pnpm run dev:server`: Start only the server
-- `pnpm run check-types`: Check TypeScript types across all apps
-- `pnpm run check`: Run Biome formatting and linting
-- `cd apps/web && pnpm run generate-pwa-assets`: Generate PWA assets
-- `pnpm run docker:build`: Build the Docker Compose images
-- `pnpm run docker:up`: Build and start the Docker Compose stack
-- `pnpm run docker:logs`: Tail logs from the Docker Compose stack
-- `pnpm run docker:down`: Stop the Docker Compose stack
+## 📚 Tech Stack
+
+**Backend:** Node.js 20 + Fastify + tRPC + OracleDB + Pino Logger  
+**Frontend:** React 19 + Vite + React Hook Form + TanStack Query + Zustand  
+**Testing:** Vitest + Testing Library + Playwright  
+**Container:** Docker (distroless backend, nginx frontend)  
+
+---
+
+## 📖 Docs
+
+- [Backend Quick Start](./apps/server/README.md)
+- [API Routes](./apps/server/ROUTES_GUIDE.md)
+- [Backend Principles](./docs/PRINCIPLES.md)
+- [Frontend Principles](./docs/FRONTEND_PRINCIPLES.md)
+
+---
+
+**Version:** 2.0 Refinado (2026-07-15)
