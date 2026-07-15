@@ -48,6 +48,10 @@ export async function registerHealthRoutes(fastify: FastifyInstance) {
 		const statusCode = health.status === "ok" ? 200 : 503;
 		return reply.status(statusCode).send(health);
 	});
+}
+
+export async function registerExampleRoutes(fastify: FastifyInstance) {
+	const logger = getLogger();
 
 	// Public routes (sem autenticação)
 	fastify.get("/api/info", async (_request, reply) => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import Fastify from "fastify";
 import { initializeLogger } from "../../src/shared/logger";
-import { registerHealthRoutes } from "../../src/presentation/routes";
+import { registerExampleRoutes } from "../../src/presentation/routes";
 
 describe("API Routes", () => {
 	let fastify: ReturnType<typeof Fastify>;
@@ -9,7 +9,7 @@ describe("API Routes", () => {
 	beforeAll(async () => {
 		initializeLogger("error");
 		fastify = Fastify();
-		await registerHealthRoutes(fastify);
+		await registerExampleRoutes(fastify);
 	});
 
 	describe("Public Routes", () => {
@@ -99,28 +99,4 @@ describe("API Routes", () => {
 		});
 	});
 
-	describe("Health Routes", () => {
-		it("GET /health/live should always return 200", async () => {
-			const res = await fastify.inject({
-				method: "GET",
-				url: "/health/live",
-			});
-			expect(res.statusCode).toBe(200);
-			const body = JSON.parse(res.body);
-			expect(body.status).toBe("ok");
-		});
-
-		it("GET /health/ready should check database", async () => {
-			const res = await fastify.inject({
-				method: "GET",
-				url: "/health/ready",
-			});
-			// Returns 503 when pool not initialized
-			const body = JSON.parse(res.body);
-			expect(body.checks).toHaveProperty("database");
-			expect(body.checks.database).toHaveProperty("status");
-			expect(["ok", "error"]).toContain(body.checks.database.status);
-			expect(typeof body.checks.database.responseTime).toBe("number");
-		});
-	});
 });

@@ -9,7 +9,7 @@ import {
 import Fastify, { type FastifyInstance } from "fastify";
 import { v4 as uuidv4 } from "uuid";
 import { errorHandler } from "./presentation/middleware/errorHandler";
-import { registerHealthRoutes } from "./presentation/routes";
+import { registerHealthRoutes, registerExampleRoutes } from "./presentation/routes";
 import { getLogger, initializeLogger } from "./shared/logger";
 
 async function start() {
@@ -55,6 +55,9 @@ async function start() {
 
 	// Health routes
 	await registerHealthRoutes(fastify);
+
+	// Example API routes (public and protected)
+	await registerExampleRoutes(fastify);
 
 	// tRPC routes
 	fastify.register(fastifyTRPCPlugin, {
