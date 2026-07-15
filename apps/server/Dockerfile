@@ -6,7 +6,7 @@ COPY packages ./packages
 RUN npm install -g pnpm && pnpm install --frozen-lockfile
 RUN cd apps/server && pnpm build
 
-FROM node:20-distroless
+FROM gcr.io/distroless/nodejs20-debian12
 WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules
