@@ -10,7 +10,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { v4 as uuidv4 } from "uuid";
 import { errorHandler } from "./presentation/middleware/errorHandler";
 import { registerHealthRoutes } from "./presentation/routes";
-import { correlationIdMiddleware, getLogger, initializeLogger } from "./shared/logger";
+import { getLogger, initializeLogger } from "./shared/logger";
 
 async function start() {
 	// Initialize logger
@@ -44,7 +44,14 @@ async function start() {
 		maxAge: 86400,
 	});
 
-	fastify.addHook("onRequest", correlationIdMiddleware());
+	// Echo the correlation id Fastify already assigned via `genReqId` back to
+	// the client. Do NOT regenerate it here: `req.id` is set before any
+	// `onRequest` hook runs (it's what the child logger is bound to), so
+	// generating a second UUID would desync the response header from the id
+	// that appears in the server logs for this same request.
+	fastify.addHook("onRequest", async (req, res) => {
+		res.header("x-correlation-id", req.id);
+	});
 
 	// Health routes
 	await registerHealthRoutes(fastify);
