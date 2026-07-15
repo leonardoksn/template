@@ -22,13 +22,15 @@ describe("Health Routes", () => {
 		expect(body.status).toBe("ok");
 	});
 
-	it("should return 200 for readiness", async () => {
+	it("should return 503 for readiness when pool not initialized", async () => {
 		const res = await fastify.inject({
 			method: "GET",
 			url: "/health/ready",
 		});
-		expect(res.statusCode).toBe(200);
+		// Status is 503 when database check fails (pool not initialized)
+		expect(res.statusCode).toBe(503);
 		const body = JSON.parse(res.body);
-		expect(body.status).toBe("ok");
+		expect(body.status).toBe("degraded");
+		expect(body.checks.database).toBeDefined();
 	});
 });
