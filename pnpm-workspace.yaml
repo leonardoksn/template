@@ -3,6 +3,7 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  oracledb: true
   sharp: true
 catalog:
   dotenv: ^17.4.2
