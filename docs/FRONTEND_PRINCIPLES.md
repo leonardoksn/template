@@ -363,37 +363,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
 ---
 
-### 13. SEO (Importante se público)
-
-**Objetivo:** App descobrível em buscadores.
-
-**Essencial:**
-- Meta tags: `<title>`, `<description>`, Open Graph
-- Semantic HTML (`<h1>`, `<article>`, `<nav>`)
-- Structured data (JSON-LD)
-- Sitemap + robots.txt
-
-```typescript
-// ✅ SEO
-import { Helmet } from "react-helmet"
-
-export function ProductPage({ product }) {
-  return (
-    <>
-      <Helmet>
-        <title>{product.name} | MyStore</title>
-        <meta name="description" content={product.description} />
-        <meta property="og:title" content={product.name} />
-      </Helmet>
-      <h1>{product.name}</h1>
-    </>
-  )
-}
-```
-
----
-
-### 14. Loading States & Skeleton Screens (Recomendado)
+### 13. Loading States & Skeleton Screens (Recomendado)
 
 **Objetivo:** UX melhor durante requisições.
 
@@ -420,7 +390,7 @@ function UserCard() {
 
 ---
 
-### 15. Temas & Dark Mode (Recomendado)
+### 14. Temas & Dark Mode (Recomendado)
 
 **Objetivo:** Preferência do usuário, menos fadiga visual.
 
@@ -443,27 +413,7 @@ export const useThemeStore = create((set) => ({
 
 ---
 
-### 16. Internacionalização (i18n) (Recomendado se global)
-
-**Objetivo:** App em múltiplos idiomas.
-
-- Use `i18next` ou `next-intl`
-- Strings em JSON, não hardcoded
-- Detecção automática de idioma
-
-```typescript
-// ✅ i18next
-import { useTranslation } from "react-i18next"
-
-export function Header() {
-  const { t } = useTranslation()
-  return <h1>{t("welcome")}</h1>
-}
-```
-
----
-
-### 17. Linting & Formatting (Obrigatório)
+### 15. Linting & Formatting (Obrigatório)
 
 **Objetivo:** Código consistente.
 
@@ -474,7 +424,7 @@ export function Header() {
 
 ---
 
-### 18. Testes Frontend (Importante)
+### 16. Testes Frontend (Importante)
 
 **Objetivo:** Confiança, refatoração segura.
 
@@ -513,7 +463,7 @@ test("submit with valid email", async () => {
 
 ---
 
-### 19. API Integration com tRPC (Obrigatório)
+### 17. API Integration com tRPC (Obrigatório)
 
 **Objetivo:** Chamadas type-safe.
 
@@ -537,7 +487,7 @@ function UserList() {
 
 ---
 
-### 20. Monorepo Structure (Recomendado)
+### 18. Monorepo Structure (Recomendado)
 
 **Objetivo:** Código reutilizável, dependências claras.
 
@@ -556,7 +506,7 @@ apps/
 
 ## Mais 10 Princípios Adicionais
 
-### 21. Composição de Componentes (Recomendado)
+### 19. Composição de Componentes (Recomendado)
 
 Evite prop drilling com composição:
 
@@ -576,7 +526,7 @@ Evite prop drilling com composição:
 
 ---
 
-### 22. Debounce & Rate Limiting (Importante)
+### 20. Debounce & Rate Limiting (Importante)
 
 Para search, resize events:
 
@@ -592,7 +542,7 @@ export function SearchUsers() {
 
 ---
 
-### 23. Lazy Loading de Imagens (Performance)
+### 21. Lazy Loading de Imagens (Performance)
 
 ```typescript
 // ✅ Native lazy loading
@@ -604,7 +554,7 @@ import { LazyImage } from "@/components/LazyImage"
 
 ---
 
-### 24. Context para Props (Recomendado)
+### 22. Context para Props (Recomendado)
 
 Use Context apenas para props, não estado:
 
@@ -623,7 +573,7 @@ function useTheme() {
 
 ---
 
-### 25. Controlled vs Uncontrolled Inputs (TypeScript)
+### 23. Controlled vs Uncontrolled Inputs (TypeScript)
 
 ```typescript
 // ✅ Controlled (com React Hook Form)
@@ -637,25 +587,7 @@ const inputRef = useRef()
 
 ---
 
-### 26. Storybook para Documentação (Recomendado)
-
-Documente componentes com Storybook:
-
-```typescript
-// Button.stories.tsx
-export default {
-  title: "UI/Button",
-  component: Button,
-}
-
-export const Primary = {
-  args: { variant: "primary", children: "Click me" },
-}
-```
-
----
-
-### 27. Environment Variables no Frontend (Segurança)
+### 24. Environment Variables no Frontend (Segurança)
 
 ```typescript
 // ✅ Apenas dados públicos
@@ -667,7 +599,7 @@ const API_URL = import.meta.env.VITE_API_URL
 
 ---
 
-### 28. Cancel Requests em Cleanup (Importante)
+### 25. Cancel Requests em Cleanup (Importante)
 
 ```typescript
 // ✅ Cancelar requisições pendentes
@@ -681,7 +613,7 @@ export function UserList() {
 
 ---
 
-### 29. Optimistic Updates (UX)
+### 26. Optimistic Updates (UX)
 
 ```typescript
 // ✅ Atualizar UI antes de servidor responder
@@ -699,7 +631,7 @@ const createUser = trpc.users.create.useMutation({
 
 ---
 
-### 30. Suspense para Async (Futuro React)
+### 27. Suspense para Async (Futuro React)
 
 ```typescript
 // ✅ Suspense Boundaries
