@@ -247,37 +247,7 @@ export function Card({ title, children }) {
 
 ## Princípios Adicionais Recomendados
 
-### 9. Acessibilidade (A11y) - WCAG 2.1 (Importante)
-
-**Objetivo:** App usável por todos.
-
-**Essencial:**
-- Semantic HTML (`<button>` not `<div onclick>`, `<label htmlFor>`)
-- ARIA labels para elementos sem texto
-- Keyboard navigation (Tab, Enter, Escape)
-- Color contrast ≥ 4.5:1
-- Alt text em imagens
-
-```typescript
-// ✅ Acessível
-export function LoginForm() {
-  return (
-    <form>
-      <label htmlFor="email">Email</label>
-      <input id="email" type="email" required aria-required="true" />
-      <button type="submit" aria-label="Sign in to your account">
-        Sign In
-      </button>
-    </form>
-  )
-}
-```
-
-**Teste:** DevTools → Lighthouse → Accessibility ≥ 90
-
----
-
-### 10. Performance & Code Splitting (Importante)
+### 9. Performance & Code Splitting (Importante)
 
 **Objetivo:** App rápido, bundle pequeno.
 
@@ -308,7 +278,7 @@ export function App() {
 
 ---
 
-### 11. Error Handling & Validation (Importante)
+### 10. Error Handling & Validation (Importante)
 
 **Objetivo:** Erros claros, prevenção de bugs.
 
@@ -340,7 +310,7 @@ class ErrorBoundary extends React.Component {
 
 ---
 
-### 12. Type Safety - TypeScript Strict (Importante)
+### 11. Type Safety - TypeScript Strict (Importante)
 
 **Objetivo:** Bugs em compile-time, não runtime.
 
@@ -363,7 +333,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
 ---
 
-### 13. Loading States & Skeleton Screens (Recomendado)
+### 12. Loading States & Skeleton Screens (Recomendado)
 
 **Objetivo:** UX melhor durante requisições.
 
@@ -390,7 +360,7 @@ function UserCard() {
 
 ---
 
-### 14. Temas & Dark Mode (Recomendado)
+### 13. Temas & Dark Mode (Recomendado)
 
 **Objetivo:** Preferência do usuário, menos fadiga visual.
 
@@ -413,7 +383,7 @@ export const useThemeStore = create((set) => ({
 
 ---
 
-### 15. Linting & Formatting (Obrigatório)
+### 14. Linting & Formatting (Obrigatório)
 
 **Objetivo:** Código consistente.
 
@@ -424,7 +394,7 @@ export const useThemeStore = create((set) => ({
 
 ---
 
-### 16. Testes Frontend (Importante)
+### 15. Testes Frontend (Importante)
 
 **Objetivo:** Confiança, refatoração segura.
 
@@ -463,7 +433,7 @@ test("submit with valid email", async () => {
 
 ---
 
-### 17. API Integration com tRPC (Obrigatório)
+### 16. API Integration com tRPC (Obrigatório)
 
 **Objetivo:** Chamadas type-safe.
 
@@ -487,7 +457,7 @@ function UserList() {
 
 ---
 
-### 18. Monorepo Structure (Recomendado)
+### 17. Monorepo Structure (Recomendado)
 
 **Objetivo:** Código reutilizável, dependências claras.
 
@@ -506,7 +476,7 @@ apps/
 
 ## Mais 10 Princípios Adicionais
 
-### 19. Composição de Componentes (Recomendado)
+### 18. Composição de Componentes (Recomendado)
 
 Evite prop drilling com composição:
 
@@ -526,7 +496,7 @@ Evite prop drilling com composição:
 
 ---
 
-### 20. Debounce & Rate Limiting (Importante)
+### 19. Debounce & Rate Limiting (Importante)
 
 Para search, resize events:
 
@@ -542,7 +512,7 @@ export function SearchUsers() {
 
 ---
 
-### 21. Lazy Loading de Imagens (Performance)
+### 20. Lazy Loading de Imagens (Performance)
 
 ```typescript
 // ✅ Native lazy loading
@@ -554,7 +524,7 @@ import { LazyImage } from "@/components/LazyImage"
 
 ---
 
-### 22. Context para Props (Recomendado)
+### 21. Context para Props (Recomendado)
 
 Use Context apenas para props, não estado:
 
@@ -573,7 +543,7 @@ function useTheme() {
 
 ---
 
-### 23. Controlled vs Uncontrolled Inputs (TypeScript)
+### 22. Controlled vs Uncontrolled Inputs (TypeScript)
 
 ```typescript
 // ✅ Controlled (com React Hook Form)
@@ -587,7 +557,7 @@ const inputRef = useRef()
 
 ---
 
-### 24. Environment Variables no Frontend (Segurança)
+### 23. Environment Variables no Frontend (Segurança)
 
 ```typescript
 // ✅ Apenas dados públicos
@@ -599,7 +569,7 @@ const API_URL = import.meta.env.VITE_API_URL
 
 ---
 
-### 25. Cancel Requests em Cleanup (Importante)
+### 24. Cancel Requests em Cleanup (Importante)
 
 ```typescript
 // ✅ Cancelar requisições pendentes
@@ -613,7 +583,7 @@ export function UserList() {
 
 ---
 
-### 26. Optimistic Updates (UX)
+### 25. Optimistic Updates (UX)
 
 ```typescript
 // ✅ Atualizar UI antes de servidor responder
@@ -631,7 +601,7 @@ const createUser = trpc.users.create.useMutation({
 
 ---
 
-### 27. Suspense para Async (Futuro React)
+### 26. Suspense para Async (Futuro React)
 
 ```typescript
 // ✅ Suspense Boundaries
